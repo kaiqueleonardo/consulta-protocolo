@@ -33,7 +33,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Exemplo de estrutura: normaliza o corpo recebido.\n// A regra usada em produção não foi publicada.\nreturn items.map(item => ({ json: { protocolo: null, senha: null } }));\n"
+        "jsCode": "// Exemplo de estrutura: normaliza o corpo recebido.\n// return items.map(item => ({ json: { protocolo: null, senha: null } }));\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
