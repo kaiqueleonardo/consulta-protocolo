@@ -1,0 +1,102 @@
+{
+  "name": "Consulta de protocolo (exemplo de estrutura)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "consulta-protocolo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -96,
+        0
+      ],
+      "id": "a839e969-d418-4938-b033-7cbfc8c723a6",
+      "name": "Webhook"
+    },
+    {
+      "parameters": {
+        "url": "https://api.exemplo.com.br/consulta",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        256,
+        0
+      ],
+      "id": "68597c2d-4670-4d8b-b3d6-d0a389904129",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Exemplo de estrutura: normaliza o corpo recebido.\n// A regra usada em produção não foi publicada.\nreturn items.map(item => ({ json: { protocolo: null, senha: null } }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        80,
+        0
+      ],
+      "id": "f844fba7-d2ca-4472-989f-17fccdac1381",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"Mensagem\": \"exemplo\",\n  \"Observacao\": \"exemplo\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        464,
+        0
+      ],
+      "id": "79dbbc3a-7d46-44ee-ade6-55fa2510ebc7",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
