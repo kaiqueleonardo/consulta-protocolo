@@ -17,6 +17,74 @@ A requisição pode chegar com o corpo mal formatado. Antes de consultar a API, 
 { "protocolo": "000000", "senha": "00000000" }
 ```
 
+## CÓDIGO DE NORMALIZAÇÃO DO JSON ##
+
+/**
+ * n8n Function node (multi-item)
+ * Normalizes malformed webhook body into:
+ * { protocolo: string|null, senha: string|null }
+ */
+return items.map(item => {
+  const body = item.json?.body;
+
+  function extractFromString(s) {
+    const clean = String(s)
+      .replace(/[\n\r]/g, ' ')
+      .replace(/{{|}}/g, '') // remove placeholders do n8n
+      .trim();
+
+    const protocoloMatch = clean.match(/"?(?:protocolo)"?\s*:\s*"?([^",}]+)"?/i);
+    const senhaMatch = clean.match(/"?(?:senha)"?\s*:\s*"?([^",}]+)"?/i);
+
+    return {
+      protocolo: protocoloMatch ? String(protocoloMatch[1]).trim() : null,
+      senha: senhaMatch ? String(senhaMatch[1]).trim() : null,
+    };
+  }
+
+  function safeJsonParse(str) {
+    try {
+      return JSON.parse(str);
+    } catch {
+      return null;
+    }
+  }
+
+  let result = { protocolo: null, senha: null };
+
+  if (body && typeof body === 'object') {
+    result = {
+      protocolo: body.protocolo ? String(body.protocolo) : null,
+      senha: body.senha ? String(body.senha) : null,
+    };
+  } else if (typeof body === 'string') {
+    // Corrige aspas e estrutura
+    let clean = String(body)
+      .replace(/{{|}}/g, '')
+      .replace(/(\w+)\s*:/g, '"$1":') // adiciona aspas nas chaves
+      .replace(/'/g, '"') // troca aspas simples por duplas
+      .replace(/,\s*}/g, '}') // remove vírgulas finais
+      .trim();
+
+    if (!clean.startsWith('{')) clean = `{${clean}}`;
+    if (!clean.endsWith('}')) clean = `${clean}}`;
+
+    const parsed = safeJsonParse(clean);
+
+    if (parsed && (parsed.protocolo || parsed.senha)) {
+      result = {
+        protocolo: parsed.protocolo ? String(parsed.protocolo) : null,
+        senha: parsed.senha ? String(parsed.senha) : null,
+      };
+    } else {
+      result = extractFromString(clean);
+    }
+  }
+
+  return { json: result };
+});
+
+
 ## Saída
 
 ```json
