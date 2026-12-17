@@ -19,7 +19,7 @@ A requisição pode chegar com o corpo mal formatado. Antes de consultar a API, 
 
 ## CÓDIGO DE NORMALIZAÇÃO DO JSON ##
 
-/**
+"/
  * n8n Function node (multi-item)
  * Normalizes malformed webhook body into:
  * { protocolo: string|null, senha: string|null }
@@ -82,7 +82,7 @@ return items.map(item => {
   }
 
   return { json: result };
-});
+});"
 
 
 ## Saída
